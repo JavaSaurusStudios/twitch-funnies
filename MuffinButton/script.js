@@ -64,7 +64,7 @@ const buttonContainer = document.getElementById("buttonContainer");
 let controlsVisible = false;
 
 const commandStorageKey = "enabledChatCommands";
-const enabledCommands = { muffin: true, cookie: true, senzu: true };
+const enabledCommands = { muffin: true, cookie: true, senzu: true, egg: true };
 try {
     const saved = JSON.parse(localStorage.getItem(commandStorageKey));
     for (const command of Object.keys(enabledCommands)) {
@@ -321,6 +321,7 @@ cookieButton.addEventListener("click", () => {
 });
 
 senzuButton.addEventListener("click", throwSenzu);
+document.getElementById("eggButton").addEventListener("click", dropEgg);
 
 // ============================================================
 // TWITCH / COMFYJS
@@ -342,6 +343,10 @@ function connectToTwitch() {
     ComfyJS.onCommand = function(user, command, message, flags, extra) {
         command = command.toLowerCase();
         if (!Object.hasOwn(enabledCommands, command) || !enabledCommands[command]) return;
+        if (command === "egg") {
+            dropEgg();
+            return;
+        }
         if (command === "senzu") {
             throwSenzu();
             return;
@@ -459,6 +464,7 @@ function update(currentTime) {
     const deltaTime = Math.min((currentTime - lastTime) / 1000, 0.05);
     lastTime = currentTime;
     updateBeans(deltaTime);
+    updateEggs(deltaTime);
 
     // Individual physics
 
